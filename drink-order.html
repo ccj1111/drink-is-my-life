@@ -3,22 +3,23 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>揪團手搖 · 本週點餐</title>
+<title>揪團手搖 · 本週點餐（單機版）</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ctext y='.9em' font-size='90'%3E%E2%98%95%3C/text%3E%3C/svg%3E">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400;9..144,600;9..144,700&family=Inter:wght@400;500;600;700&family=IBM+Plex+Mono:wght@500;600&display=swap" rel="stylesheet">
 <style>
   :root{
-    --ink:#1E2A24;
-    --ink-soft:#2C3B33;
-    --paper:#FBF6EC;
-    --paper-dim:#F2EBDC;
-    --taro:#8B6BA8;
-    --taro-dark:#6B4E71;
-    --honey:#D9A441;
-    --honey-dark:#B9822A;
+    --ink:#241812;
+    --ink-soft:#4A3527;
+    --paper:#F4ECDF;
+    --paper-dim:#EADFCB;
+    --taro:#8A5A34;        /* coffee brown (primary accent) */
+    --taro-dark:#6B4327;   /* roasted espresso */
+    --honey:#CE9A55;       /* caramel */
+    --honey-dark:#A06B32;
     --matcha:#7A9471;
-    --boba:#3B2A1E;
-    --line: rgba(30,42,36,0.14);
+    --boba:#2E2019;        /* espresso ink (body text) */
+    --line: rgba(46,32,25,0.15);
     --danger:#B4543A;
   }
   *{box-sizing:border-box;}
@@ -26,9 +27,9 @@
     margin:0;
     background:var(--ink);
     background-image: radial-gradient(circle at 15% 8%, rgba(255,255,255,0.05), transparent 40%),
-                       radial-gradient(circle at 85% 85%, rgba(139,107,168,0.15), transparent 45%);
+                       radial-gradient(circle at 85% 85%, rgba(138,90,52,0.18), transparent 45%);
     color:var(--boba);
-    font-family:'Inter', sans-serif;
+    font-family:'Inter', system-ui, -apple-system, 'Segoe UI', 'PingFang TC', 'Microsoft JhengHei', 'Noto Sans TC', sans-serif;
     min-height:100vh;
     padding: 24px 14px 60px;
   }
@@ -41,8 +42,17 @@
     color: var(--paper);
     padding: 6px 8px 22px;
   }
+  .hero-badge{
+    width:54px; height:54px;
+    margin: 0 auto 10px;
+    display:flex; align-items:center; justify-content:center;
+    font-size:26px;
+    border-radius:50%;
+    background: radial-gradient(circle at 30% 25%, #C89A5A, #6B4327 90%);
+    box-shadow: 0 6px 18px rgba(0,0,0,0.35), inset 0 1px 2px rgba(255,255,255,0.25);
+  }
   header.hero .eyebrow{
-    font-family:'IBM Plex Mono', monospace;
+    font-family:'IBM Plex Mono', ui-monospace, 'SF Mono', Menlo, Consolas, monospace;
     font-size: 12px;
     letter-spacing: 0.14em;
     text-transform: uppercase;
@@ -50,7 +60,7 @@
     margin-bottom: 6px;
   }
   header.hero h1{
-    font-family:'Fraunces', serif;
+    font-family:'Fraunces', Georgia, 'Songti TC', 'Noto Serif TC', 'PingFang TC', serif;
     font-weight:700;
     font-size: 30px;
     margin: 0 0 4px;
@@ -73,7 +83,7 @@
     border-bottom: none;
     border-radius: 12px 12px 0 0;
     padding: 10px 4px;
-    font-family:'Inter';
+    font-family:'Inter', system-ui, -apple-system, 'Segoe UI', 'PingFang TC', 'Microsoft JhengHei', sans-serif;
     font-weight:600;
     font-size: 13px;
     cursor:pointer;
@@ -93,7 +103,7 @@
   .panel{ display:none; }
   .panel.active{ display:block; }
   h2.section-title{
-    font-family:'Fraunces', serif;
+    font-family:'Fraunces', Georgia, 'Songti TC', 'Noto Serif TC', 'PingFang TC', serif;
     font-weight:600;
     font-size: 19px;
     margin: 0 0 4px;
@@ -119,10 +129,10 @@
     border-radius: 9px;
     padding: 9px 11px;
     font-size: 14px;
-    font-family:'Inter';
+    font-family:'Inter', system-ui, -apple-system, 'Segoe UI', 'PingFang TC', 'Microsoft JhengHei', sans-serif;
     color: var(--boba);
   }
-  textarea{ min-height:56px; resize:vertical; font-family:'Inter'; }
+  textarea{ min-height:56px; resize:vertical; font-family:'Inter', system-ui, -apple-system, 'Segoe UI', 'PingFang TC', 'Microsoft JhengHei', sans-serif; }
   input:focus, textarea:focus, select:focus{ outline:2px solid var(--taro); outline-offset:1px; }
 
   select{
@@ -132,7 +142,7 @@
     border-radius: 9px;
     padding: 9px 11px;
     font-size: 14px;
-    font-family:'Inter';
+    font-family:'Inter', system-ui, -apple-system, 'Segoe UI', 'PingFang TC', 'Microsoft JhengHei', sans-serif;
     color: var(--boba);
     appearance:none;
     background-image: linear-gradient(45deg, transparent 50%, var(--taro-dark) 50%), linear-gradient(135deg, var(--taro-dark) 50%, transparent 50%);
@@ -180,7 +190,7 @@
     margin-bottom:8px;
     align-items:center;
   }
-  .item-row input[type=number]{ font-family:'IBM Plex Mono'; }
+  .item-row input[type=number]{ font-family:'IBM Plex Mono', ui-monospace, 'SF Mono', Menlo, Consolas, monospace; }
   .icon-btn{
     width:32px; height:32px;
     border-radius:8px;
@@ -199,7 +209,7 @@
     border:none;
     border-radius: 10px;
     padding: 11px 16px;
-    font-family:'Inter';
+    font-family:'Inter', system-ui, -apple-system, 'Segoe UI', 'PingFang TC', 'Microsoft JhengHei', sans-serif;
     font-weight:700;
     font-size: 14px;
     cursor:pointer;
@@ -233,14 +243,14 @@
     margin-bottom: 16px;
   }
   .menu-banner .store{
-    font-family:'Fraunces', serif;
+    font-family:'Fraunces', Georgia, 'Songti TC', 'Noto Serif TC', 'PingFang TC', serif;
     font-weight:700;
     font-size:17px;
     color: var(--taro-dark);
   }
   .menu-banner a{ color: var(--matcha); font-size:12.5px; word-break: break-all; }
   .menu-banner .deadline{
-    font-family:'IBM Plex Mono';
+    font-family:'IBM Plex Mono', ui-monospace, 'SF Mono', Menlo, Consolas, monospace;
     font-size:12.5px;
     margin-top:6px;
     color: var(--boba);
@@ -272,9 +282,13 @@
     cursor:pointer;
     transition: border-color .15s ease, background .15s ease;
   }
+  .drink-card:hover{
+    border-color: var(--taro);
+    background: rgba(138,90,52,0.06);
+  }
   .drink-card.selected{
     border-color: var(--taro);
-    background: rgba(139,107,168,0.08);
+    background: rgba(138,90,52,0.10);
   }
   .drink-card .bubble{
     width:10px;height:10px;border-radius:50%;
@@ -282,7 +296,7 @@
     flex-shrink:0;
   }
   .drink-card .name{ font-weight:600; font-size:14.5px; flex:1; }
-  .drink-card .price{ font-family:'IBM Plex Mono'; font-weight:600; color: var(--taro-dark); font-size:14px; }
+  .drink-card .price{ font-family:'IBM Plex Mono', ui-monospace, 'SF Mono', Menlo, Consolas, monospace; font-weight:600; color: var(--taro-dark); font-size:14px; }
 
   .qty-row{
     display:flex;
@@ -301,7 +315,7 @@
     font-size:16px;
     cursor:pointer;
   }
-  .qty-row span{ font-family:'IBM Plex Mono'; font-weight:600; min-width:20px; text-align:center; }
+  .qty-row span{ font-family:'IBM Plex Mono', ui-monospace, 'SF Mono', Menlo, Consolas, monospace; font-weight:600; min-width:20px; text-align:center; }
 
   /* Receipt style summary */
   .receipt{
@@ -322,7 +336,7 @@
   }
   .receipt-head{
     text-align:center;
-    font-family:'IBM Plex Mono';
+    font-family:'IBM Plex Mono', ui-monospace, 'SF Mono', Menlo, Consolas, monospace;
     font-size:12.5px;
     color: rgba(59,42,30,0.6);
     margin-bottom:10px;
@@ -332,7 +346,7 @@
   .receipt-line{
     display:flex;
     justify-content:space-between;
-    font-family:'IBM Plex Mono';
+    font-family:'IBM Plex Mono', ui-monospace, 'SF Mono', Menlo, Consolas, monospace;
     font-size:13px;
     padding: 5px 0;
     gap:8px;
@@ -345,7 +359,7 @@
     padding-top:10px;
     display:flex;
     justify-content:space-between;
-    font-family:'IBM Plex Mono';
+    font-family:'IBM Plex Mono', ui-monospace, 'SF Mono', Menlo, Consolas, monospace;
     font-weight:700;
     font-size:15px;
   }
@@ -359,10 +373,10 @@
     padding: 2px 0;
   }
   .person-block .porder .del{
-    color: var(--danger); cursor:pointer; margin-left:8px; font-family:'IBM Plex Mono';
+    color: var(--danger); cursor:pointer; margin-left:8px; font-family:'IBM Plex Mono', ui-monospace, 'SF Mono', Menlo, Consolas, monospace;
   }
   .divider-label{
-    font-family:'IBM Plex Mono';
+    font-family:'IBM Plex Mono', ui-monospace, 'SF Mono', Menlo, Consolas, monospace;
     font-size:11px;
     letter-spacing:.08em;
     text-transform:uppercase;
@@ -376,7 +390,7 @@
     padding: 12px 14px;
   }
   .final-diff{
-    font-family:'IBM Plex Mono';
+    font-family:'IBM Plex Mono', ui-monospace, 'SF Mono', Menlo, Consolas, monospace;
     font-size:12.5px;
     margin-top:6px;
   }
@@ -403,6 +417,7 @@
 <body>
 <div class="app">
   <header class="hero">
+    <div class="hero-badge" aria-hidden="true">☕</div>
     <div class="eyebrow">Weekly Drink Run</div>
     <h1>揪團手搖</h1>
     <div class="sub" id="headerSub">每週飲料揪團，自己點、自己選</div>
@@ -432,7 +447,11 @@
       <!-- SETUP TAB -->
       <section class="panel" id="panel-setup">
         <h2 class="section-title">本週菜單設定</h2>
-        <p class="hint">建議直接開 Foodpanda 店家頁面，把品項與外送價謄過來 — 這裡顯示的是外送價，不是店面價，結帳時再上傳實際金額。</p>
+        <p class="hint">建議直接開 Foodpanda 店家頁面，把品項與外送價謄過來 — 這裡顯示的是外送價，不是店面價，結帳時再上傳實際金額。發布菜單與回填金額需管理者登入。</p>
+        <div id="adminStatus" style="display:flex; gap:8px; align-items:center; margin-bottom:6px;">
+          <span id="adminStatusText" class="hint" style="margin:0;"></span>
+          <button class="btn btn-ghost btn-small" id="adminAuthBtn" style="width:auto; margin:0;">管理者登入</button>
+        </div>
 
         <label class="field-label">店家名稱</label>
         <input type="text" id="setStore" placeholder="例如：迷客夏 - OO店">
@@ -466,22 +485,55 @@
 <div class="toast" id="toast"></div>
 
 <script>
-// 資料儲存：使用瀏覽器 localStorage，開檔即可用，資料存在本機瀏覽器。
-// 保留 window.storage.get/set 介面，方便日後改接真正的後端（見規格第 10 節）。
-if(!window.storage){
-  window.storage = {
-    async get(key){
-      const v = localStorage.getItem(key);
-      return v === null ? null : { value: v };
-    },
-    async set(key, value){
-      try{ localStorage.setItem(key, value); return true; }
-      catch(e){ return false; }
-    }
-  };
-}
-const STORAGE_KEY = 'week-data';
+// 【單機預覽版】資料存在瀏覽器 localStorage，開網址即可測試全部流程（含更新菜單）。
+// 與正式後端相同的 api() 介面，但改由本機 localStorage 實作；正式版是 Flask + SQLite（見 repo）。
+// 預覽版不需登入，管理者操作直接放行，方便測試。
 const NAME_KEY = 'my-name';
+const STORAGE_KEY = 'week-data';
+
+function _loadLocal(){
+  try{ return JSON.parse(localStorage.getItem(STORAGE_KEY)) || defaultData(); }
+  catch(e){ return defaultData(); }
+}
+function _saveLocal(s){
+  try{ localStorage.setItem(STORAGE_KEY, JSON.stringify(s)); }catch(e){}
+}
+
+function adminToken(){ return 'local'; }
+async function ensureAdmin(){ return true; }   // 預覽版免登入
+
+// 模擬後端 REST API：路由到 localStorage 操作，回傳最新完整 state。
+async function api(path, { method = 'GET', body = null } = {}){
+  const s = _loadLocal();
+  if(path === '/api/state') return s;
+  if(path === '/api/whoami') return { isAdmin: true };
+  if(path === '/api/menu' && method === 'POST'){
+    s.menu = body; _saveLocal(s); return s;
+  }
+  if(path === '/api/orders' && method === 'POST'){
+    s.orders.push(Object.assign({}, body, {
+      id: uid(),
+      toppings: body.toppings || [],
+      note: body.note || '',
+      ts: Date.now()
+    }));
+    _saveLocal(s); return s;
+  }
+  if(path.startsWith('/api/orders/') && method === 'DELETE'){
+    const id = decodeURIComponent(path.split('/').pop());
+    s.orders = s.orders.filter(o => o.id !== id);
+    _saveLocal(s); return s;
+  }
+  if(path === '/api/settlement' && method === 'POST'){
+    s.final = { actualTotal: body.actualTotal, note: body.note || '' };
+    _saveLocal(s); return s;
+  }
+  if(path === '/api/reset' && method === 'POST'){
+    s.orders = []; s.final = { actualTotal: null, note: '' };
+    _saveLocal(s); return s;
+  }
+  throw new Error('未知的請求：' + method + ' ' + path);
+}
 const SUGAR_OPTIONS = ['正常糖','少糖','半糖','微糖','無糖'];
 const ICE_OPTIONS = ['正常冰','少冰','微冰','去冰','溫','熱'];
 const TOPPING_OPTIONS = ['珍珠','椰果','布丁','仙草','寒天','蘆薈','燕麥'];
@@ -542,34 +594,58 @@ function showToast(msg){
 
 async function loadAll(){
   try{
-    const res = await window.storage.get(STORAGE_KEY, true);
-    state = res ? JSON.parse(res.value) : defaultData();
+    state = await api('/api/state');
   }catch(e){
     state = defaultData();
+    showToast('讀取失敗，請檢查後端連線');
   }
-  try{
-    const nameRes = await window.storage.get(NAME_KEY, false);
-    myName = nameRes ? JSON.parse(nameRes.value) : '';
-  }catch(e){ myName = ''; }
+  myName = localStorage.getItem(NAME_KEY) || '';
 }
 
-async function saveState(){
-  const maxAttempts = 3;
-  for(let attempt = 1; attempt <= maxAttempts; attempt++){
-    try{
-      const result = await window.storage.set(STORAGE_KEY, JSON.stringify(state), true);
-      if(result) return true;
-    }catch(e){
-      console.error('saveState attempt ' + attempt + ' failed:', e);
-    }
-    if(attempt < maxAttempts) await new Promise(r => setTimeout(r, 500 * attempt));
-  }
-  showToast('儲存失敗，請檢查網路後再試一次');
-  return false;
+function saveMyName(name){
+  try{ localStorage.setItem(NAME_KEY, name); }catch(e){}
 }
 
-async function saveMyName(name){
-  try{ await window.storage.set(NAME_KEY, JSON.stringify(name), false); }catch(e){}
+// 定期向後端同步，讓多人點餐即時反映。
+// 若使用者正在客製化 (Step 2) 或正在輸入欄位，就先延後，不打斷操作。
+let _lastStateJSON = '';
+async function pollState(){
+  let fresh;
+  try{ fresh = await api('/api/state'); }
+  catch(e){ return; }  // 暫時連不上後端不干擾操作
+  const j = JSON.stringify(fresh);
+  if(j === _lastStateJSON) return;
+  const ae = document.activeElement;
+  const typing = ae && ['INPUT','TEXTAREA','SELECT'].includes(ae.tagName);
+  if(typing || selectedItemId) return;  // 稍後再同步，避免蓋掉正在填的內容
+  _lastStateJSON = j;
+  state = fresh;
+  renderOrderTab();
+  renderSummaryTab();
+}
+
+// 更新設定頁的管理者狀態列與按鈕
+async function refreshAdminStatus(){
+  const txt = document.getElementById('adminStatusText');
+  const btn = document.getElementById('adminAuthBtn');
+  if(!txt || !btn) return;
+  let isAdmin = false;
+  if(adminToken()){
+    try{ isAdmin = (await api('/api/whoami', { admin:true })).isAdmin; }catch(e){}
+  }
+  if(isAdmin){
+    txt.textContent = '目前為管理者身份 ✓';
+    btn.textContent = '登出';
+    btn.onclick = ()=>{
+      localStorage.removeItem(ADMIN_KEY);
+      showToast('已登出管理者');
+      refreshAdminStatus();
+    };
+  }else{
+    txt.textContent = '一般身份（點餐、看彙總不需登入）';
+    btn.textContent = '管理者登入';
+    btn.onclick = async ()=>{ if(await ensureAdmin()) refreshAdminStatus(); };
+  }
 }
 
 // ---------- TAB SWITCHING ----------
@@ -698,7 +774,8 @@ document.getElementById('saveMenuBtn').addEventListener('click', async ()=>{
   const cleanItems = draftItems.filter(i=>i.name.trim() !== '');
   if(cleanItems.length === 0){ showToast('至少新增一個品項'); return; }
   const cleanToppings = draftToppings.filter(t=>t.name.trim() !== '');
-  state.menu = {
+  if(!(await ensureAdmin())) return;
+  const menu = {
     store,
     foodpandaLink: document.getElementById('setLink').value.trim(),
     deadline: document.getElementById('setDeadline').value,
@@ -706,7 +783,9 @@ document.getElementById('saveMenuBtn').addEventListener('click', async ()=>{
     items: cleanItems,
     toppings: cleanToppings
   };
-  await saveState();
+  try{
+    state = await api('/api/menu', { method:'POST', body: menu, admin:true });
+  }catch(e){ showToast(e.message || '發布失敗'); return; }
   showToast('已發布本週菜單 🎉');
   renderOrderTab();
   renderSummaryTab();
@@ -714,9 +793,10 @@ document.getElementById('saveMenuBtn').addEventListener('click', async ()=>{
 
 document.getElementById('resetWeekBtn').addEventListener('click', async ()=>{
   if(!confirm('確定要清空本週所有訂單嗎？（菜單設定會保留）')) return;
-  state.orders = [];
-  state.final = { actualTotal: null, note: '' };
-  await saveState();
+  if(!(await ensureAdmin())) return;
+  try{
+    state = await api('/api/reset', { method:'POST', body:{}, admin:true });
+  }catch(e){ showToast(e.message || '清空失敗'); return; }
   showToast('已清空，可以開新一輪囉');
   renderOrderTab();
   renderSummaryTab();
@@ -776,6 +856,9 @@ function renderOrderTab(){
       row.dataset.id = item.id;
       row.innerHTML = `<div class="bubble"></div><div class="name">${escapeHtml(item.name)}</div><div class="price">$${item.price}</div>`;
       row.addEventListener('click', ()=>{
+        // 保留使用者在 Step 1 已輸入的名字，避免切到 Step 2 被清空
+        const typed = document.getElementById('orderName');
+        if(typed && typed.value.trim()) myName = typed.value.trim();
         selectedItemId = item.id;
         renderOrderTab();
         const target = document.getElementById('customizePanel');
@@ -834,8 +917,8 @@ function renderOrderTab(){
       <textarea id="orderNote" placeholder="例如：不要香菜（誤）、幫我多加一份包裝袋"></textarea>
 
       <div class="qty-row" style="margin-top:14px;">
-        <span style="font-family:'IBM Plex Mono'; font-weight:700;">這筆小計</span>
-        <span id="lineTotalDisplay" style="font-family:'IBM Plex Mono'; font-weight:700;">$${lineTotal}</span>
+        <span style="font-family:'IBM Plex Mono', ui-monospace, 'SF Mono', Menlo, Consolas, monospace; font-weight:700;">這筆小計</span>
+        <span id="lineTotalDisplay" style="font-family:'IBM Plex Mono', ui-monospace, 'SF Mono', Menlo, Consolas, monospace; font-weight:700;">$${lineTotal}</span>
       </div>
 
       <button class="btn btn-primary" id="submitOrderBtn">送出訂單</button>
@@ -892,8 +975,7 @@ function renderOrderTab(){
     const note = document.getElementById('orderNote').value.trim();
     const chosenToppings = toppings.filter(t=>selectedToppings.includes(t.id));
     const toppingCost = chosenToppings.reduce((s,t)=>s+t.price,0);
-    state.orders.push({
-      id: uid(),
+    const order = {
       name,
       itemId: item.id,
       itemName: item.name,
@@ -902,12 +984,13 @@ function renderOrderTab(){
       sugar,
       ice,
       toppings: chosenToppings.map(t=>t.name),
-      note,
-      ts: Date.now()
-    });
+      note
+    };
+    try{
+      state = await api('/api/orders', { method:'POST', body: order });
+    }catch(e){ showToast(e.message || '送出失敗'); return; }
     myName = name;
-    await saveMyName(name);
-    await saveState();
+    saveMyName(name);
     selectedItemId = null;
     selectedQty = 1;
     selectedToppings = [];
@@ -1008,8 +1091,10 @@ function renderSummaryTab(){
     d.addEventListener('click', async (e)=>{
       const id = e.target.dataset.id;
       if(!confirm('刪除這筆訂單？')) return;
-      state.orders = state.orders.filter(o=>o.id !== id);
-      await saveState();
+      try{
+        state = await api('/api/orders/' + encodeURIComponent(id), { method:'DELETE' });
+      }catch(err){ showToast(err.message || '刪除失敗'); return; }
+      renderOrderTab();
       renderSummaryTab();
     });
   });
@@ -1018,9 +1103,15 @@ function renderSummaryTab(){
   if(saveFinalBtn){
     saveFinalBtn.addEventListener('click', async ()=>{
       const val = document.getElementById('finalTotal').value;
-      state.final.actualTotal = val === '' ? null : Number(val);
-      state.final.note = document.getElementById('finalNote').value.trim();
-      await saveState();
+      const note = document.getElementById('finalNote').value.trim();
+      if(!(await ensureAdmin())) return;
+      try{
+        state = await api('/api/settlement', {
+          method:'POST',
+          body:{ actualTotal: val === '' ? null : Number(val), note },
+          admin:true
+        });
+      }catch(err){ showToast(err.message || '儲存失敗'); return; }
       showToast('已更新實際金額');
       renderSummaryTab();
     });
@@ -1045,13 +1136,16 @@ function escapeAttr(str){ return escapeHtml(str); }
 // ---------- INIT ----------
 (async function init(){
   await loadAll();
+  _lastStateJSON = JSON.stringify(state);
   document.getElementById('loadingState').style.display = 'none';
   document.getElementById('mainUI').style.display = 'block';
   initTabs();
   loadSetupForm();
+  refreshAdminStatus();
   renderOrderTab();
   renderSummaryTab();
-  setInterval(renderOrderTab, 60000); // refresh countdown
+  setInterval(renderOrderTab, 60000); // 更新倒數計時
+  setInterval(pollState, 8000);       // 多人同步：定期向後端拉最新資料
 })();
 </script>
 </body>

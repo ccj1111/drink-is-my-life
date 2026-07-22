@@ -1,0 +1,1152 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>揪團手搖 · 本週點餐</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ctext y='.9em' font-size='90'%3E%E2%98%95%3C/text%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400;9..144,600;9..144,700&family=Inter:wght@400;500;600;700&family=IBM+Plex+Mono:wght@500;600&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --ink:#241812;
+    --ink-soft:#4A3527;
+    --paper:#F4ECDF;
+    --paper-dim:#EADFCB;
+    --taro:#8A5A34;        /* coffee brown (primary accent) */
+    --taro-dark:#6B4327;   /* roasted espresso */
+    --honey:#CE9A55;       /* caramel */
+    --honey-dark:#A06B32;
+    --matcha:#7A9471;
+    --boba:#2E2019;        /* espresso ink (body text) */
+    --line: rgba(46,32,25,0.15);
+    --danger:#B4543A;
+  }
+  *{box-sizing:border-box;}
+  body{
+    margin:0;
+    background:var(--ink);
+    background-image: radial-gradient(circle at 15% 8%, rgba(255,255,255,0.05), transparent 40%),
+                       radial-gradient(circle at 85% 85%, rgba(138,90,52,0.18), transparent 45%);
+    color:var(--boba);
+    font-family:'Inter', system-ui, -apple-system, 'Segoe UI', 'PingFang TC', 'Microsoft JhengHei', 'Noto Sans TC', sans-serif;
+    min-height:100vh;
+    padding: 24px 14px 60px;
+  }
+  .app{
+    max-width: 560px;
+    margin: 0 auto;
+  }
+  header.hero{
+    text-align:center;
+    color: var(--paper);
+    padding: 6px 8px 22px;
+  }
+  .hero-badge{
+    width:54px; height:54px;
+    margin: 0 auto 10px;
+    display:flex; align-items:center; justify-content:center;
+    font-size:26px;
+    border-radius:50%;
+    background: radial-gradient(circle at 30% 25%, #C89A5A, #6B4327 90%);
+    box-shadow: 0 6px 18px rgba(0,0,0,0.35), inset 0 1px 2px rgba(255,255,255,0.25);
+  }
+  header.hero .eyebrow{
+    font-family:'IBM Plex Mono', ui-monospace, 'SF Mono', Menlo, Consolas, monospace;
+    font-size: 12px;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    color: var(--honey);
+    margin-bottom: 6px;
+  }
+  header.hero h1{
+    font-family:'Fraunces', Georgia, 'Songti TC', 'Noto Serif TC', 'PingFang TC', serif;
+    font-weight:700;
+    font-size: 30px;
+    margin: 0 0 4px;
+    letter-spacing: 0.01em;
+  }
+  header.hero .sub{
+    font-size: 13.5px;
+    color: rgba(251,246,236,0.68);
+  }
+  .tabs{
+    display:flex;
+    gap:6px;
+    margin-bottom: 16px;
+  }
+  .tab-btn{
+    flex:1;
+    background: rgba(251,246,236,0.08);
+    color: rgba(251,246,236,0.65);
+    border: 1px solid rgba(251,246,236,0.16);
+    border-bottom: none;
+    border-radius: 12px 12px 0 0;
+    padding: 10px 4px;
+    font-family:'Inter', system-ui, -apple-system, 'Segoe UI', 'PingFang TC', 'Microsoft JhengHei', sans-serif;
+    font-weight:600;
+    font-size: 13px;
+    cursor:pointer;
+    transition: all .15s ease;
+  }
+  .tab-btn.active{
+    background: var(--paper);
+    color: var(--boba);
+    border-color: var(--paper);
+  }
+  .card{
+    background: var(--paper);
+    border-radius: 0 12px 12px 12px;
+    padding: 20px 18px 22px;
+    box-shadow: 0 12px 30px rgba(0,0,0,0.25);
+  }
+  .panel{ display:none; }
+  .panel.active{ display:block; }
+  h2.section-title{
+    font-family:'Fraunces', Georgia, 'Songti TC', 'Noto Serif TC', 'PingFang TC', serif;
+    font-weight:600;
+    font-size: 19px;
+    margin: 0 0 4px;
+    color: var(--taro-dark);
+  }
+  .hint{
+    font-size:12.5px;
+    color: rgba(59,42,30,0.55);
+    margin: 0 0 16px;
+    line-height:1.5;
+  }
+  label.field-label{
+    display:block;
+    font-size: 12.5px;
+    font-weight:600;
+    color: var(--ink-soft);
+    margin: 14px 0 5px;
+  }
+  input[type=text], input[type=number], input[type=datetime-local], textarea{
+    width:100%;
+    border: 1.5px solid var(--line);
+    background: #fff;
+    border-radius: 9px;
+    padding: 9px 11px;
+    font-size: 14px;
+    font-family:'Inter', system-ui, -apple-system, 'Segoe UI', 'PingFang TC', 'Microsoft JhengHei', sans-serif;
+    color: var(--boba);
+  }
+  textarea{ min-height:56px; resize:vertical; font-family:'Inter', system-ui, -apple-system, 'Segoe UI', 'PingFang TC', 'Microsoft JhengHei', sans-serif; }
+  input:focus, textarea:focus, select:focus{ outline:2px solid var(--taro); outline-offset:1px; }
+
+  select{
+    width:100%;
+    border: 1.5px solid var(--line);
+    background: #fff;
+    border-radius: 9px;
+    padding: 9px 11px;
+    font-size: 14px;
+    font-family:'Inter', system-ui, -apple-system, 'Segoe UI', 'PingFang TC', 'Microsoft JhengHei', sans-serif;
+    color: var(--boba);
+    appearance:none;
+    background-image: linear-gradient(45deg, transparent 50%, var(--taro-dark) 50%), linear-gradient(135deg, var(--taro-dark) 50%, transparent 50%);
+    background-position: calc(100% - 18px) center, calc(100% - 13px) center;
+    background-size: 5px 5px, 5px 5px;
+    background-repeat: no-repeat;
+  }
+  .select-row{
+    display:grid;
+    grid-template-columns: 1fr 1fr;
+    gap:10px;
+  }
+  .chip-group{
+    display:flex;
+    flex-wrap:wrap;
+    gap:8px;
+  }
+  .chip{
+    border: 1.5px solid var(--line);
+    background:#fff;
+    border-radius: 20px;
+    padding: 7px 13px;
+    font-size: 12.5px;
+    font-weight:600;
+    color: var(--ink-soft);
+    cursor:pointer;
+    user-select:none;
+  }
+  .chip.selected{
+    border-color: var(--honey-dark);
+    background: rgba(217,164,65,0.16);
+    color: var(--honey-dark);
+  }
+  .platform-fee-note{
+    margin-top:8px;
+    font-size:12px;
+    color: var(--honey-dark);
+    font-weight:600;
+  }
+
+  .item-row{
+    display:grid;
+    grid-template-columns: 1fr 90px 32px;
+    gap:8px;
+    margin-bottom:8px;
+    align-items:center;
+  }
+  .item-row input[type=number]{ font-family:'IBM Plex Mono', ui-monospace, 'SF Mono', Menlo, Consolas, monospace; }
+  .icon-btn{
+    width:32px; height:32px;
+    border-radius:8px;
+    border:1.5px solid var(--line);
+    background:#fff;
+    color: var(--danger);
+    font-size:16px;
+    cursor:pointer;
+    line-height:1;
+  }
+  .btn{
+    display:inline-flex;
+    align-items:center;
+    justify-content:center;
+    gap:6px;
+    border:none;
+    border-radius: 10px;
+    padding: 11px 16px;
+    font-family:'Inter', system-ui, -apple-system, 'Segoe UI', 'PingFang TC', 'Microsoft JhengHei', sans-serif;
+    font-weight:700;
+    font-size: 14px;
+    cursor:pointer;
+    transition: transform .1s ease, filter .15s ease;
+  }
+  .btn:active{ transform: scale(0.97); }
+  .btn-primary{ background: var(--honey); color: var(--boba); width:100%; margin-top:16px;}
+  .btn-primary:hover{ filter:brightness(1.06); }
+  .btn-ghost{
+    background: transparent;
+    border: 1.5px dashed var(--taro);
+    color: var(--taro-dark);
+    width:100%;
+    margin-top:4px;
+  }
+  .btn-danger-ghost{
+    background: transparent;
+    border: 1.5px solid var(--danger);
+    color: var(--danger);
+    width:100%;
+    margin-top: 22px;
+    font-size:13px;
+  }
+  .btn-small{ padding:6px 10px; font-size:12px; }
+
+  .menu-banner{
+    background: var(--paper-dim);
+    border-left: 4px solid var(--matcha);
+    border-radius: 8px;
+    padding: 12px 14px;
+    margin-bottom: 16px;
+  }
+  .menu-banner .store{
+    font-family:'Fraunces', Georgia, 'Songti TC', 'Noto Serif TC', 'PingFang TC', serif;
+    font-weight:700;
+    font-size:17px;
+    color: var(--taro-dark);
+  }
+  .menu-banner a{ color: var(--matcha); font-size:12.5px; word-break: break-all; }
+  .menu-banner .deadline{
+    font-family:'IBM Plex Mono', ui-monospace, 'SF Mono', Menlo, Consolas, monospace;
+    font-size:12.5px;
+    margin-top:6px;
+    color: var(--boba);
+  }
+  .menu-banner .deadline.over{ color: var(--danger); font-weight:600; }
+  .menu-banner .note{
+    margin-top:8px;
+    font-size:12.5px;
+    color: var(--ink-soft);
+    white-space: pre-wrap;
+    line-height:1.5;
+  }
+  .empty-state{
+    text-align:center;
+    padding: 30px 10px;
+    color: rgba(59,42,30,0.5);
+    font-size:13.5px;
+  }
+
+  .drink-card{
+    border:1.5px solid var(--line);
+    border-radius:10px;
+    padding:12px 14px;
+    margin-bottom:10px;
+    display:flex;
+    justify-content:space-between;
+    align-items:center;
+    gap:10px;
+    cursor:pointer;
+    transition: border-color .15s ease, background .15s ease;
+  }
+  .drink-card:hover{
+    border-color: var(--taro);
+    background: rgba(138,90,52,0.06);
+  }
+  .drink-card.selected{
+    border-color: var(--taro);
+    background: rgba(138,90,52,0.10);
+  }
+  .drink-card .bubble{
+    width:10px;height:10px;border-radius:50%;
+    background: var(--honey);
+    flex-shrink:0;
+  }
+  .drink-card .name{ font-weight:600; font-size:14.5px; flex:1; }
+  .drink-card .price{ font-family:'IBM Plex Mono', ui-monospace, 'SF Mono', Menlo, Consolas, monospace; font-weight:600; color: var(--taro-dark); font-size:14px; }
+
+  .qty-row{
+    display:flex;
+    align-items:center;
+    justify-content:space-between;
+    background: var(--paper-dim);
+    border-radius:9px;
+    padding:8px 12px;
+  }
+  .qty-row button{
+    width:28px;height:28px;
+    border-radius:7px;
+    border:none;
+    background: var(--taro);
+    color:#fff;
+    font-size:16px;
+    cursor:pointer;
+  }
+  .qty-row span{ font-family:'IBM Plex Mono', ui-monospace, 'SF Mono', Menlo, Consolas, monospace; font-weight:600; min-width:20px; text-align:center; }
+
+  /* Receipt style summary */
+  .receipt{
+    background: #fff;
+    border-radius: 4px;
+    padding: 18px 16px 6px;
+    position:relative;
+    box-shadow: 0 4px 14px rgba(0,0,0,0.08);
+  }
+  .receipt::before{
+    content:"";
+    display:block;
+    height:10px;
+    margin: -18px -16px 12px;
+    background-image: radial-gradient(circle at 8px 5px, var(--paper) 5px, transparent 5.5px);
+    background-size: 16px 10px;
+    background-repeat: repeat-x;
+  }
+  .receipt-head{
+    text-align:center;
+    font-family:'IBM Plex Mono', ui-monospace, 'SF Mono', Menlo, Consolas, monospace;
+    font-size:12.5px;
+    color: rgba(59,42,30,0.6);
+    margin-bottom:10px;
+    border-bottom: 1px dashed var(--line);
+    padding-bottom: 10px;
+  }
+  .receipt-line{
+    display:flex;
+    justify-content:space-between;
+    font-family:'IBM Plex Mono', ui-monospace, 'SF Mono', Menlo, Consolas, monospace;
+    font-size:13px;
+    padding: 5px 0;
+    gap:8px;
+  }
+  .receipt-line .label{ color: var(--boba); flex:1; }
+  .receipt-line .val{ font-weight:600; }
+  .receipt-total{
+    border-top: 1.5px dashed var(--line);
+    margin-top:8px;
+    padding-top:10px;
+    display:flex;
+    justify-content:space-between;
+    font-family:'IBM Plex Mono', ui-monospace, 'SF Mono', Menlo, Consolas, monospace;
+    font-weight:700;
+    font-size:15px;
+  }
+  .person-block{
+    border-top: 1px dashed var(--line);
+    padding: 10px 0;
+  }
+  .person-block .pname{ font-weight:700; font-size:13.5px; margin-bottom:4px; }
+  .person-block .porder{
+    display:flex; justify-content:space-between; font-size:12.5px; color: var(--ink-soft);
+    padding: 2px 0;
+  }
+  .person-block .porder .del{
+    color: var(--danger); cursor:pointer; margin-left:8px; font-family:'IBM Plex Mono', ui-monospace, 'SF Mono', Menlo, Consolas, monospace;
+  }
+  .divider-label{
+    font-family:'IBM Plex Mono', ui-monospace, 'SF Mono', Menlo, Consolas, monospace;
+    font-size:11px;
+    letter-spacing:.08em;
+    text-transform:uppercase;
+    color: rgba(59,42,30,0.45);
+    margin: 18px 0 8px;
+  }
+  .final-box{
+    margin-top:18px;
+    background: var(--paper-dim);
+    border-radius:9px;
+    padding: 12px 14px;
+  }
+  .final-diff{
+    font-family:'IBM Plex Mono', ui-monospace, 'SF Mono', Menlo, Consolas, monospace;
+    font-size:12.5px;
+    margin-top:6px;
+  }
+  .final-diff.up{ color: var(--danger); }
+  .final-diff.down{ color: var(--matcha); }
+  .toast{
+    position:fixed;
+    bottom:24px; left:50%;
+    transform: translateX(-50%);
+    background: var(--boba);
+    color: var(--paper);
+    padding: 10px 18px;
+    border-radius: 30px;
+    font-size:13px;
+    box-shadow: 0 6px 20px rgba(0,0,0,0.3);
+    opacity:0;
+    pointer-events:none;
+    transition: opacity .25s ease, transform .25s ease;
+  }
+  .toast.show{ opacity:1; transform: translateX(-50%) translateY(-6px); }
+  .loading{ text-align:center; color: rgba(251,246,236,0.6); padding:40px 0; font-size:13px; }
+</style>
+</head>
+<body>
+<div class="app">
+  <header class="hero">
+    <div class="hero-badge" aria-hidden="true">☕</div>
+    <div class="eyebrow">Weekly Drink Run</div>
+    <h1>揪團手搖</h1>
+    <div class="sub" id="headerSub">每週飲料揪團，自己點、自己選</div>
+  </header>
+
+  <div id="loadingState" class="loading">讀取中…</div>
+
+  <div id="mainUI" style="display:none;">
+    <div class="tabs">
+      <button class="tab-btn active" data-tab="order">🧋 我要點餐</button>
+      <button class="tab-btn" data-tab="summary">🧾 彙總看板</button>
+      <button class="tab-btn" data-tab="setup">⚙️ 本週設定</button>
+    </div>
+
+    <div class="card">
+
+      <!-- ORDER TAB -->
+      <section class="panel active" id="panel-order">
+        <div id="orderContent"></div>
+      </section>
+
+      <!-- SUMMARY TAB -->
+      <section class="panel" id="panel-summary">
+        <div id="summaryContent"></div>
+      </section>
+
+      <!-- SETUP TAB -->
+      <section class="panel" id="panel-setup">
+        <h2 class="section-title">本週菜單設定</h2>
+        <p class="hint">建議直接開 Foodpanda 店家頁面，把品項與外送價謄過來 — 這裡顯示的是外送價，不是店面價，結帳時再上傳實際金額。發布菜單與回填金額需管理者登入。</p>
+        <div id="adminStatus" style="display:flex; gap:8px; align-items:center; margin-bottom:6px;">
+          <span id="adminStatusText" class="hint" style="margin:0;"></span>
+          <button class="btn btn-ghost btn-small" id="adminAuthBtn" style="width:auto; margin:0;">管理者登入</button>
+        </div>
+
+        <label class="field-label">店家名稱</label>
+        <input type="text" id="setStore" placeholder="例如：迷客夏 - OO店">
+
+        <label class="field-label">Foodpanda / 訂購連結（選填）</label>
+        <input type="text" id="setLink" placeholder="貼上連結，方便大家對照原始菜單">
+
+        <label class="field-label">截止時間</label>
+        <input type="datetime-local" id="setDeadline">
+
+        <label class="field-label">備註（平台費、滿額折扣等規則）</label>
+        <textarea id="setNotes" placeholder="例如：外送平台費另計，滿$300折$30，將於結帳後依比例分攤"></textarea>
+
+        <label class="field-label">品項清單（外送價）</label>
+        <div id="itemRows"></div>
+        <button class="btn btn-ghost" id="addItemBtn">＋ 新增品項</button>
+        <button class="btn btn-ghost" id="tplBtn" style="border-color:var(--matcha); color:var(--matcha);">🔄 套用 50嵐 (同安店) 全菜單範本</button>
+
+        <label class="field-label">加料清單（每份加價，多數店家加料需另計費用，請依實際頁面確認）</label>
+        <div id="toppingRows"></div>
+        <button class="btn btn-ghost" id="addToppingBtn">＋ 新增加料</button>
+
+        <button class="btn btn-primary" id="saveMenuBtn">發布本週菜單</button>
+        <button class="btn btn-danger-ghost" id="resetWeekBtn">清空本週訂單，開新一輪</button>
+      </section>
+
+    </div>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+// 資料儲存：Flask + SQLite 後端。所有人共用同一份本週資料，透過 REST API 存取。
+// 管理者操作（發布菜單 / 回填實際金額 / 清空）需 Basic Auth。
+const NAME_KEY = 'my-name';
+const ADMIN_KEY = 'admin-auth';   // base64(user:pass)，存在本機瀏覽器方便記住登入
+
+function adminToken(){ return localStorage.getItem(ADMIN_KEY) || ''; }
+
+async function api(path, { method = 'GET', body = null, admin = false } = {}){
+  const headers = {};
+  if(body !== null) headers['Content-Type'] = 'application/json';
+  if(admin && adminToken()) headers['Authorization'] = 'Basic ' + adminToken();
+  const res = await fetch(path, {
+    method,
+    headers,
+    body: body !== null ? JSON.stringify(body) : undefined,
+  });
+  let data = null;
+  try{ data = await res.json(); }catch(e){}
+  if(!res.ok){
+    const err = new Error((data && data.error) || ('HTTP ' + res.status));
+    err.status = res.status;
+    throw err;
+  }
+  return data;
+}
+
+// 管理者登入：要求輸入帳密，向後端驗證後記住。回傳是否成功。
+async function ensureAdmin(){
+  if(adminToken()){
+    try{
+      const who = await api('/api/whoami', { admin: true });
+      if(who.isAdmin) return true;
+    }catch(e){}
+    localStorage.removeItem(ADMIN_KEY);
+  }
+  const user = prompt('管理者帳號');
+  if(user === null) return false;
+  const pass = prompt('管理者密碼');
+  if(pass === null) return false;
+  const token = btoa(unescape(encodeURIComponent(user + ':' + pass)));
+  localStorage.setItem(ADMIN_KEY, token);
+  try{
+    const who = await api('/api/whoami', { admin: true });
+    if(who.isAdmin){ showToast('管理者已登入 ✓'); return true; }
+  }catch(e){}
+  localStorage.removeItem(ADMIN_KEY);
+  showToast('帳號或密碼錯誤');
+  return false;
+}
+const SUGAR_OPTIONS = ['正常糖','少糖','半糖','微糖','無糖'];
+const ICE_OPTIONS = ['正常冰','少冰','微冰','去冰','溫','熱'];
+const TOPPING_OPTIONS = ['珍珠','椰果','布丁','仙草','寒天','蘆薈','燕麥'];
+let selectedToppings = [];
+
+function isFoodpandaLink(link){
+  return !!link && link.toLowerCase().includes('foodpanda');
+}
+let state = null;
+let myName = '';
+let selectedItemId = null;
+let selectedQty = 1;
+
+function defaultData(){
+  return { menu: null, orders: [], final: { actualTotal: null, note: '' } };
+}
+
+// 50嵐 加料參考價（依實際查證：珍珠/波霸/椰果/仙草多數品項免費，"純茶類"（紅/綠/青/烏龍純茶）加這4種需中杯+5/大杯+10；
+// 布丁、燕麥等配料多數店家仍需加價。以下為保守預設值，請依 foodpanda 頁面實際單品顯示為準再調整。
+const TOPPING_TEMPLATE_50LAN = [
+  ['珍珠', 5], ['波霸', 5], ['椰果', 5], ['仙草', 5], ['布丁', 5], ['燕麥', 5], ['寒天', 5]
+];
+
+// 50嵐 (同安店) 完整菜單範本 — 中杯起價，來自 foodpanda 頁面
+const MENU_TEMPLATE_50LAN = {
+  store: '50嵐 (同安店)',
+  foodpandaLink: 'https://www.foodpanda.com.tw/chain/cm2me/50lan',
+  notes: '外送價，非店面價；大杯通常比中杯貴約$10-20，需點開單品確認。每筆訂單另收包裝費$2。冰淇淋/瑪奇朵系列外送易融化，慎選。加料費因品項而異（純茶類加珍珠/波霸/椰果/仙草需另計，其餘多數免費），系統預設為保守估計，請依實際頁面調整。',
+  items: [
+    ['紅茶拿鐵',65],['養樂多綠',55],['珍珠奶茶',55],['波霸奶茶',55],['奶茶',55],
+    ['冰淇淋紅茶(僅限冷飲)',55],['阿薩姆紅茶',40],['茉莉綠茶',40],['四季春青茶',40],
+    ['黃金烏龍',40],['檸檬綠',55],['梅綠',55],['8冰綠',55],['桔子綠',55],['鮮柚綠',65],
+    ['旺來紅',55],['旺來綠',55],['柚子紅',55],['柚子綠',55],['柚子青',55],['柚子烏龍',55],
+    ['檸檬紅',55],['旺來青',55],['麵茶紅',55],['麵茶綠',55],['麵茶青',55],['麵茶烏',55],
+    ['奶綠',55],['紅茶瑪奇朵',55],['綠茶瑪奇朵',55],['四季瑪奇朵',55],['烏龍瑪奇朵',55],
+    ['四季奶青',55],['黃金烏龍奶',55],['阿華田',55],['麵茶奶綠',65],['麵茶奶茶',65],
+    ['麵茶四季奶青',65],['麵茶黃金烏龍奶',65],['四季春珍波椰',45],['布丁紅',55],
+    ['布丁綠',55],['布丁青',55],['布丁黃金烏龍',55],['布丁奶茶',65],['布丁奶綠',65],
+    ['布丁奶青',65],['布丁烏龍奶茶',65],['黃金烏龍拿鐵',65],['阿華田拿鐵',65],
+    ['波霸鮮奶',75],['珍珠鮮奶',75],['綠茶拿鐵',65],['重焙烏龍拿鐵',65],['麵茶綠茶拿鐵',70],
+    ['麵茶紅茶拿鐵',70],['麵茶四季拿鐵',70],['麵茶黃金烏龍拿鐵',70],['麵茶重焙烏龍拿鐵',70],
+    ['8冰茶',55],['檸檬養樂多',70],['葡萄柚多多',70],['檸檬汁',60],['金桔檸檬',60],
+    ['檸檬梅汁',65],['鮮柚汁',65],['柚子茶',55],['芒果紅(僅限冷飲)',55],['芒果綠(僅限冷飲)',55],
+    ['芒果青(僅限冷飲)',55],['芒果烏龍(僅限冷飲)',55],['荔枝紅(僅限冷飲)',55],['荔枝綠(僅限冷飲)',55],
+    ['荔枝青(僅限冷飲)',55],['荔枝烏龍(僅限冷飲)',55],['冰淇淋綠茶(僅限冷飲)',55],
+    ['冰淇淋青茶(僅限冷飲)',55],['冰淇淋烏龍茶(僅限冷飲)',55]
+  ]
+};
+
+function uid(){ return Math.random().toString(36).slice(2,10) + Date.now().toString(36); }
+
+function showToast(msg){
+  const t = document.getElementById('toast');
+  t.textContent = msg;
+  t.classList.add('show');
+  setTimeout(()=> t.classList.remove('show'), 1800);
+}
+
+async function loadAll(){
+  try{
+    state = await api('/api/state');
+  }catch(e){
+    state = defaultData();
+    showToast('讀取失敗，請檢查後端連線');
+  }
+  myName = localStorage.getItem(NAME_KEY) || '';
+}
+
+function saveMyName(name){
+  try{ localStorage.setItem(NAME_KEY, name); }catch(e){}
+}
+
+// 定期向後端同步，讓多人點餐即時反映。
+// 若使用者正在客製化 (Step 2) 或正在輸入欄位，就先延後，不打斷操作。
+let _lastStateJSON = '';
+async function pollState(){
+  let fresh;
+  try{ fresh = await api('/api/state'); }
+  catch(e){ return; }  // 暫時連不上後端不干擾操作
+  const j = JSON.stringify(fresh);
+  if(j === _lastStateJSON) return;
+  const ae = document.activeElement;
+  const typing = ae && ['INPUT','TEXTAREA','SELECT'].includes(ae.tagName);
+  if(typing || selectedItemId) return;  // 稍後再同步，避免蓋掉正在填的內容
+  _lastStateJSON = j;
+  state = fresh;
+  renderOrderTab();
+  renderSummaryTab();
+}
+
+// 更新設定頁的管理者狀態列與按鈕
+async function refreshAdminStatus(){
+  const txt = document.getElementById('adminStatusText');
+  const btn = document.getElementById('adminAuthBtn');
+  if(!txt || !btn) return;
+  let isAdmin = false;
+  if(adminToken()){
+    try{ isAdmin = (await api('/api/whoami', { admin:true })).isAdmin; }catch(e){}
+  }
+  if(isAdmin){
+    txt.textContent = '目前為管理者身份 ✓';
+    btn.textContent = '登出';
+    btn.onclick = ()=>{
+      localStorage.removeItem(ADMIN_KEY);
+      showToast('已登出管理者');
+      refreshAdminStatus();
+    };
+  }else{
+    txt.textContent = '一般身份（點餐、看彙總不需登入）';
+    btn.textContent = '管理者登入';
+    btn.onclick = async ()=>{ if(await ensureAdmin()) refreshAdminStatus(); };
+  }
+}
+
+// ---------- TAB SWITCHING ----------
+function initTabs(){
+  document.querySelectorAll('.tab-btn').forEach(btn=>{
+    btn.addEventListener('click', ()=>{
+      document.querySelectorAll('.tab-btn').forEach(b=>b.classList.remove('active'));
+      document.querySelectorAll('.panel').forEach(p=>p.classList.remove('active'));
+      btn.classList.add('active');
+      document.getElementById('panel-' + btn.dataset.tab).classList.add('active');
+    });
+  });
+}
+
+// ---------- SETUP TAB ----------
+let draftItems = [];
+let draftToppings = [];
+
+function renderToppingRows(){
+  const wrap = document.getElementById('toppingRows');
+  wrap.innerHTML = '';
+  draftToppings.forEach((t, idx)=>{
+    const row = document.createElement('div');
+    row.className = 'item-row';
+    row.innerHTML = `
+      <input type="text" value="${escapeHtml(t.name)}" placeholder="加料名稱" data-idx="${idx}" data-field="name">
+      <input type="number" value="${t.price}" placeholder="加價" min="0" data-idx="${idx}" data-field="price">
+      <button class="icon-btn" data-idx="${idx}" data-action="remove">✕</button>
+    `;
+    wrap.appendChild(row);
+  });
+  wrap.querySelectorAll('input').forEach(inp=>{
+    inp.addEventListener('input', (e)=>{
+      const idx = +e.target.dataset.idx;
+      const field = e.target.dataset.field;
+      draftToppings[idx][field] = field === 'price' ? Number(e.target.value) : e.target.value;
+    });
+  });
+  wrap.querySelectorAll('button[data-action=remove]').forEach(b=>{
+    b.addEventListener('click', (e)=>{
+      const idx = +e.target.dataset.idx;
+      draftToppings.splice(idx,1);
+      renderToppingRows();
+    });
+  });
+}
+
+function renderItemRows(){
+  const wrap = document.getElementById('itemRows');
+  wrap.innerHTML = '';
+  draftItems.forEach((item, idx)=>{
+    const row = document.createElement('div');
+    row.className = 'item-row';
+    row.innerHTML = `
+      <input type="text" value="${escapeHtml(item.name)}" placeholder="品項名稱" data-idx="${idx}" data-field="name">
+      <input type="number" value="${item.price}" placeholder="價格" min="0" data-idx="${idx}" data-field="price">
+      <button class="icon-btn" data-idx="${idx}" data-action="remove">✕</button>
+    `;
+    wrap.appendChild(row);
+  });
+  wrap.querySelectorAll('input').forEach(inp=>{
+    inp.addEventListener('input', (e)=>{
+      const idx = +e.target.dataset.idx;
+      const field = e.target.dataset.field;
+      draftItems[idx][field] = field === 'price' ? Number(e.target.value) : e.target.value;
+    });
+  });
+  wrap.querySelectorAll('button[data-action=remove]').forEach(b=>{
+    b.addEventListener('click', (e)=>{
+      const idx = +e.target.dataset.idx;
+      draftItems.splice(idx,1);
+      renderItemRows();
+    });
+  });
+}
+
+function loadSetupForm(){
+  const m = state.menu;
+  document.getElementById('setStore').value = m ? m.store : '';
+  document.getElementById('setLink').value = m ? m.foodpandaLink : '';
+  document.getElementById('setDeadline').value = m ? m.deadline : '';
+  document.getElementById('setNotes').value = m ? m.notes : '';
+  if(m){
+    draftItems = JSON.parse(JSON.stringify(m.items));
+    draftToppings = JSON.parse(JSON.stringify(m.toppings || []));
+    renderItemRows();
+    renderToppingRows();
+  }else{
+    // 尚未發布過菜單：預先帶入 50嵐 範本，直接改一改就能發布
+    applyTemplate(MENU_TEMPLATE_50LAN, false);
+  }
+}
+
+function applyTemplate(tpl, overwriteFields){
+  if(overwriteFields === undefined) overwriteFields = true;
+  if(overwriteFields || !document.getElementById('setStore').value){
+    document.getElementById('setStore').value = tpl.store;
+    document.getElementById('setLink').value = tpl.foodpandaLink;
+    document.getElementById('setNotes').value = tpl.notes;
+  }
+  draftItems = tpl.items.map(([name, price]) => ({ id: uid(), name, price }));
+  draftToppings = TOPPING_TEMPLATE_50LAN.map(([name, price]) => ({ id: uid(), name, price }));
+  renderItemRows();
+  renderToppingRows();
+}
+
+document.getElementById('addItemBtn').addEventListener('click', ()=>{
+  draftItems.push({id:uid(), name:'', price:0});
+  renderItemRows();
+});
+
+document.getElementById('addToppingBtn').addEventListener('click', ()=>{
+  draftToppings.push({id:uid(), name:'', price:0});
+  renderToppingRows();
+});
+
+document.getElementById('tplBtn').addEventListener('click', ()=>{
+  if(draftItems.some(i=>i.name.trim()!=='') && !confirm('會覆蓋目前已填的品項清單，確定套用範本？')) return;
+  applyTemplate(MENU_TEMPLATE_50LAN, true);
+  showToast('已套用 50嵐 全菜單，可再手動增減');
+});
+
+document.getElementById('saveMenuBtn').addEventListener('click', async ()=>{
+  const store = document.getElementById('setStore').value.trim();
+  if(!store){ showToast('請填店家名稱'); return; }
+  const cleanItems = draftItems.filter(i=>i.name.trim() !== '');
+  if(cleanItems.length === 0){ showToast('至少新增一個品項'); return; }
+  const cleanToppings = draftToppings.filter(t=>t.name.trim() !== '');
+  if(!(await ensureAdmin())) return;
+  const menu = {
+    store,
+    foodpandaLink: document.getElementById('setLink').value.trim(),
+    deadline: document.getElementById('setDeadline').value,
+    notes: document.getElementById('setNotes').value.trim(),
+    items: cleanItems,
+    toppings: cleanToppings
+  };
+  try{
+    state = await api('/api/menu', { method:'POST', body: menu, admin:true });
+  }catch(e){ showToast(e.message || '發布失敗'); return; }
+  showToast('已發布本週菜單 🎉');
+  renderOrderTab();
+  renderSummaryTab();
+});
+
+document.getElementById('resetWeekBtn').addEventListener('click', async ()=>{
+  if(!confirm('確定要清空本週所有訂單嗎？（菜單設定會保留）')) return;
+  if(!(await ensureAdmin())) return;
+  try{
+    state = await api('/api/reset', { method:'POST', body:{}, admin:true });
+  }catch(e){ showToast(e.message || '清空失敗'); return; }
+  showToast('已清空，可以開新一輪囉');
+  renderOrderTab();
+  renderSummaryTab();
+});
+
+// ---------- ORDER TAB ----------
+function fmtDeadline(iso){
+  if(!iso) return null;
+  const d = new Date(iso);
+  const now = new Date();
+  const diffMs = d - now;
+  const over = diffMs <= 0;
+  const label = d.toLocaleString('zh-TW', {month:'numeric', day:'numeric', hour:'2-digit', minute:'2-digit'});
+  if(over) return { text: `已截止（${label}）`, over:true };
+  const mins = Math.floor(diffMs/60000);
+  const hrs = Math.floor(mins/60);
+  const remMin = mins % 60;
+  const remStr = hrs > 0 ? `${hrs}小時${remMin}分` : `${remMin}分鐘`;
+  return { text: `截止 ${label}（剩 ${remStr}）`, over:false };
+}
+
+function renderOrderTab(){
+  const c = document.getElementById('orderContent');
+  const m = state.menu;
+  if(!m){
+    c.innerHTML = `<div class="empty-state">本週還沒有人設定菜單。<br>到「⚙️ 本週設定」發布一份吧！</div>`;
+    document.getElementById('headerSub').textContent = '每週飲料揪團，自己點、自己選';
+    return;
+  }
+  document.getElementById('headerSub').textContent = m.store;
+  const dl = fmtDeadline(m.deadline);
+  const showFee = isFoodpandaLink(m.foodpandaLink);
+  const toppings = m.toppings || [];
+
+  const bannerHtml = `
+    <div class="menu-banner">
+      <div class="store">${escapeHtml(m.store)}</div>
+      ${m.foodpandaLink ? `<div><a href="${escapeAttr(m.foodpandaLink)}" target="_blank" rel="noopener">查看原始菜單 ↗</a></div>` : ''}
+      ${dl ? `<div class="deadline ${dl.over?'over':''}">${dl.text}</div>` : ''}
+      ${m.notes ? `<div class="note">${escapeHtml(m.notes)}</div>` : ''}
+      ${showFee ? `<div class="platform-fee-note">⚠️ Foodpanda 訂購，需另計平台費約 $10（實際依當次訂單而定）</div>` : ''}
+    </div>
+    <label class="field-label">你的名字</label>
+    <input type="text" id="orderName" placeholder="填一下名字，等下彙總才知道是誰點的" value="${escapeAttr(myName)}">
+  `;
+
+  // ---- STEP 1: 選飲料 ----
+  if(!selectedItemId){
+    c.innerHTML = bannerHtml + `
+      <label class="field-label">選飲料（點選後會自動進入下一步）</label>
+      <div id="drinkList"></div>
+    `;
+    const list = document.getElementById('drinkList');
+    m.items.forEach(item=>{
+      const row = document.createElement('div');
+      row.className = 'drink-card';
+      row.dataset.id = item.id;
+      row.innerHTML = `<div class="bubble"></div><div class="name">${escapeHtml(item.name)}</div><div class="price">$${item.price}</div>`;
+      row.addEventListener('click', ()=>{
+        // 保留使用者在 Step 1 已輸入的名字，避免切到 Step 2 被清空
+        const typed = document.getElementById('orderName');
+        if(typed && typed.value.trim()) myName = typed.value.trim();
+        selectedItemId = item.id;
+        renderOrderTab();
+        const target = document.getElementById('customizePanel');
+        if(target) target.scrollIntoView({ behavior:'smooth', block:'start' });
+      });
+      list.appendChild(row);
+    });
+    return;
+  }
+
+  // ---- STEP 2: 甜度冰塊加料 ----
+  const item = m.items.find(i=>i.id === selectedItemId);
+  if(!item){ selectedItemId = null; renderOrderTab(); return; }
+  const toppingTotal = selectedToppings.reduce((s,tid)=>{
+    const t = toppings.find(x=>x.id===tid);
+    return s + (t ? t.price : 0);
+  }, 0);
+  const lineTotal = (item.price + toppingTotal) * selectedQty;
+
+  c.innerHTML = bannerHtml + `
+    <div id="customizePanel">
+      <div class="drink-card selected" style="cursor:default;">
+        <div class="bubble"></div><div class="name">${escapeHtml(item.name)}</div><div class="price">$${item.price}</div>
+      </div>
+      <button class="btn btn-ghost" id="backToPickBtn" style="margin-top:2px;">‹ 換一杯</button>
+
+      <div class="qty-row" style="margin-top:12px;">
+        <button id="qtyMinus" type="button">－</button>
+        <span id="qtyVal">${selectedQty}</span>
+        <button id="qtyPlus" type="button">＋</button>
+      </div>
+
+      <div class="select-row">
+        <div>
+          <label class="field-label">甜度</label>
+          <select id="orderSugar">
+            ${SUGAR_OPTIONS.map(s=>`<option value="${s}" ${s==='正常糖'?'selected':''}>${s}</option>`).join('')}
+          </select>
+        </div>
+        <div>
+          <label class="field-label">冰塊</label>
+          <select id="orderIce">
+            ${ICE_OPTIONS.map(s=>`<option value="${s}" ${s==='正常冰'?'selected':''}>${s}</option>`).join('')}
+          </select>
+        </div>
+      </div>
+
+      ${toppings.length > 0 ? `
+        <label class="field-label">加料（可複選，選填，會計入金額）</label>
+        <div class="chip-group" id="toppingChips">
+          ${toppings.map(t=>`<div class="chip ${selectedToppings.includes(t.id)?'selected':''}" data-topping="${t.id}">${escapeHtml(t.name)}${t.price>0 ? ' +$'+t.price : ''}</div>`).join('')}
+        </div>
+      ` : ''}
+
+      <label class="field-label">其他備註</label>
+      <textarea id="orderNote" placeholder="例如：不要香菜（誤）、幫我多加一份包裝袋"></textarea>
+
+      <div class="qty-row" style="margin-top:14px;">
+        <span style="font-family:'IBM Plex Mono', ui-monospace, 'SF Mono', Menlo, Consolas, monospace; font-weight:700;">這筆小計</span>
+        <span id="lineTotalDisplay" style="font-family:'IBM Plex Mono', ui-monospace, 'SF Mono', Menlo, Consolas, monospace; font-weight:700;">$${lineTotal}</span>
+      </div>
+
+      <button class="btn btn-primary" id="submitOrderBtn">送出訂單</button>
+    </div>
+  `;
+
+  document.getElementById('backToPickBtn').addEventListener('click', ()=>{
+    selectedItemId = null;
+    selectedToppings = [];
+    renderOrderTab();
+  });
+
+  function recalcLineTotal(){
+    const tTotal = selectedToppings.reduce((s,tid)=>{
+      const t = toppings.find(x=>x.id===tid);
+      return s + (t ? t.price : 0);
+    }, 0);
+    document.getElementById('lineTotalDisplay').textContent = '$' + ((item.price + tTotal) * selectedQty);
+  }
+
+  const chipWrap = document.getElementById('toppingChips');
+  if(chipWrap){
+    chipWrap.querySelectorAll('.chip').forEach(chip=>{
+      chip.addEventListener('click', ()=>{
+        const tid = chip.dataset.topping;
+        if(selectedToppings.includes(tid)){
+          selectedToppings = selectedToppings.filter(x=>x!==tid);
+        }else{
+          selectedToppings.push(tid);
+        }
+        chip.classList.toggle('selected');
+        recalcLineTotal();
+      });
+    });
+  }
+
+  document.getElementById('qtyVal').textContent = selectedQty;
+  document.getElementById('qtyMinus').addEventListener('click', ()=>{
+    selectedQty = Math.max(1, selectedQty - 1);
+    document.getElementById('qtyVal').textContent = selectedQty;
+    recalcLineTotal();
+  });
+  document.getElementById('qtyPlus').addEventListener('click', ()=>{
+    selectedQty += 1;
+    document.getElementById('qtyVal').textContent = selectedQty;
+    recalcLineTotal();
+  });
+
+  document.getElementById('submitOrderBtn').addEventListener('click', async ()=>{
+    const name = document.getElementById('orderName').value.trim();
+    if(!name){ showToast('請填名字'); return; }
+    const sugar = document.getElementById('orderSugar').value;
+    const ice = document.getElementById('orderIce').value;
+    const note = document.getElementById('orderNote').value.trim();
+    const chosenToppings = toppings.filter(t=>selectedToppings.includes(t.id));
+    const toppingCost = chosenToppings.reduce((s,t)=>s+t.price,0);
+    const order = {
+      name,
+      itemId: item.id,
+      itemName: item.name,
+      price: item.price + toppingCost, // 已內含加料費，單杯單價
+      qty: selectedQty,
+      sugar,
+      ice,
+      toppings: chosenToppings.map(t=>t.name),
+      note
+    };
+    try{
+      state = await api('/api/orders', { method:'POST', body: order });
+    }catch(e){ showToast(e.message || '送出失敗'); return; }
+    myName = name;
+    saveMyName(name);
+    selectedItemId = null;
+    selectedQty = 1;
+    selectedToppings = [];
+    showToast('已送出，謝謝點餐 🧋');
+    renderOrderTab();
+    renderSummaryTab();
+  });
+}
+
+// ---------- SUMMARY TAB ----------
+function renderSummaryTab(){
+  const c = document.getElementById('summaryContent');
+  const m = state.menu;
+  if(!m){
+    c.innerHTML = `<div class="empty-state">還沒有本週菜單資料。</div>`;
+    return;
+  }
+  const orders = state.orders;
+  const byItem = {};
+  let grandTotal = 0;
+  orders.forEach(o=>{
+    if(!byItem[o.itemName]) byItem[o.itemName] = { qty:0, subtotal:0, price:o.price };
+    byItem[o.itemName].qty += o.qty;
+    byItem[o.itemName].subtotal += o.price * o.qty;
+    grandTotal += o.price * o.qty;
+  });
+  const byPerson = {};
+  orders.forEach(o=>{
+    if(!byPerson[o.name]) byPerson[o.name] = [];
+    byPerson[o.name].push(o);
+  });
+
+  const hasFinal = state.final.actualTotal !== null && state.final.actualTotal !== undefined && orders.length > 0;
+  // 依實際結帳金額比例分攤到每筆訂單；無條件「進位」(每筆至少不少收)，確保收到的總額不會低於實付金額
+  function adjustedLineTotal(o){
+    if(!hasFinal || !grandTotal) return o.price * o.qty;
+    const ratio = state.final.actualTotal / grandTotal;
+    return Math.ceil(o.price * o.qty * ratio);
+  }
+
+  let html = `<div class="receipt">
+    <div class="receipt-head">${escapeHtml(m.store)}　·　共 ${orders.length} 筆訂單${isFoodpandaLink(m.foodpandaLink) ? '　·　⚠️含Foodpanda平台費約$10' : ''}</div>`;
+
+  if(orders.length === 0){
+    html += `<div class="empty-state">還沒有人點餐</div>`;
+  }else{
+    html += Object.entries(byItem).map(([name, d])=>`
+      <div class="receipt-line">
+        <div class="label">${escapeHtml(name)} × ${d.qty}</div>
+        <div class="val">$${d.subtotal}</div>
+      </div>
+    `).join('');
+    html += `<div class="receipt-total"><span>預估總額（外送價，未含平台費）</span><span>$${grandTotal}</span></div>`;
+
+    html += `<div class="divider-label">依人分類${hasFinal ? '（已依實際金額換算，每筆無條件進位以免虧錢）' : ''}</div>`;
+    let adjustedGrand = 0;
+    html += Object.entries(byPerson).map(([name, list])=>{
+      const personTotal = list.reduce((s,o)=>s+o.price*o.qty,0);
+      const personAdjusted = list.reduce((s,o)=>s+adjustedLineTotal(o),0);
+      adjustedGrand += personAdjusted;
+      return `<div class="person-block">
+        <div class="pname">${escapeHtml(name)} · ${hasFinal ? `<span style="text-decoration:line-through;opacity:.5;">$${personTotal}</span> → $${personAdjusted}` : `$${personTotal}`}</div>
+        ${list.map(o=>{
+          const custom = [o.sugar, o.ice, ...(o.toppings||[])].filter(Boolean).join('／');
+          const extra = [custom, o.note].filter(Boolean).join('，');
+          const shown = hasFinal ? adjustedLineTotal(o) : o.price*o.qty;
+          return `
+          <div class="porder">
+            <span>${escapeHtml(o.itemName)} ×${o.qty}${extra ? '（'+escapeHtml(extra)+'）' : ''}</span>
+            <span>$${shown}<span class="del" data-id="${o.id}">刪除</span></span>
+          </div>
+        `;}).join('')}
+      </div>`;
+    }).join('');
+    if(hasFinal){
+      const buffer = adjustedGrand - state.final.actualTotal;
+      html += `<div class="receipt-total"><span>實收總額（各筆進位加總）</span><span>$${adjustedGrand}</span></div>`;
+      if(buffer > 0){
+        html += `<div class="final-diff down" style="margin-top:4px;">進位緩衝 +$${buffer}（避免因無法整除而虧錢，多收的可留作零錢備用）</div>`;
+      }
+    }
+  }
+
+  html += `</div>`;
+
+  html += `<div class="final-box">
+    <label class="field-label" style="margin-top:0;">實際結帳金額（收到明細後填寫）</label>
+    <input type="number" id="finalTotal" placeholder="例如：328" value="${state.final.actualTotal ?? ''}">
+    <label class="field-label">結帳備註</label>
+    <textarea id="finalNote" placeholder="例如：含平台費$45，滿額折$30">${escapeHtml(state.final.note || '')}</textarea>
+    <button class="btn btn-ghost" id="saveFinalBtn" style="margin-top:10px;">儲存實際金額</button>
+    ${ (state.final.actualTotal !== null && state.final.actualTotal !== undefined && orders.length>0) ? renderDiff(grandTotal, state.final.actualTotal) : '' }
+  </div>`;
+
+  c.innerHTML = html;
+
+  c.querySelectorAll('.del').forEach(d=>{
+    d.addEventListener('click', async (e)=>{
+      const id = e.target.dataset.id;
+      if(!confirm('刪除這筆訂單？')) return;
+      try{
+        state = await api('/api/orders/' + encodeURIComponent(id), { method:'DELETE' });
+      }catch(err){ showToast(err.message || '刪除失敗'); return; }
+      renderOrderTab();
+      renderSummaryTab();
+    });
+  });
+
+  const saveFinalBtn = document.getElementById('saveFinalBtn');
+  if(saveFinalBtn){
+    saveFinalBtn.addEventListener('click', async ()=>{
+      const val = document.getElementById('finalTotal').value;
+      const note = document.getElementById('finalNote').value.trim();
+      if(!(await ensureAdmin())) return;
+      try{
+        state = await api('/api/settlement', {
+          method:'POST',
+          body:{ actualTotal: val === '' ? null : Number(val), note },
+          admin:true
+        });
+      }catch(err){ showToast(err.message || '儲存失敗'); return; }
+      showToast('已更新實際金額');
+      renderSummaryTab();
+    });
+  }
+}
+
+function renderDiff(estimate, actual){
+  const diff = actual - estimate;
+  if(diff === 0){
+    return `<div class="final-diff">與預估相同</div>`;
+  }
+  const cls = diff > 0 ? 'up' : 'down';
+  const word = diff > 0 ? '比預估多' : '比預估少';
+  return `<div class="final-diff ${cls}">${word} $${Math.abs(diff)}</div>`;
+}
+
+function escapeHtml(str){
+  return (str||'').replace(/[&<>"']/g, s=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[s]));
+}
+function escapeAttr(str){ return escapeHtml(str); }
+
+// ---------- INIT ----------
+(async function init(){
+  await loadAll();
+  _lastStateJSON = JSON.stringify(state);
+  document.getElementById('loadingState').style.display = 'none';
+  document.getElementById('mainUI').style.display = 'block';
+  initTabs();
+  loadSetupForm();
+  refreshAdminStatus();
+  renderOrderTab();
+  renderSummaryTab();
+  setInterval(renderOrderTab, 60000); // 更新倒數計時
+  setInterval(pollState, 8000);       // 多人同步：定期向後端拉最新資料
+})();
+</script>
+</body>
+</html>
