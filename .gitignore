@@ -2,6 +2,7 @@ __pycache__/
 *.pyc
 *.db
 *.sqlite
+uploads/
 .venv/
 venv/
 .DS_Store

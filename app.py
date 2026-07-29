@@ -8,22 +8,37 @@
   ADMIN_USER   管理者帳號（預設 admin）
   ADMIN_PASS   管理者密碼（預設 drink，正式部署請務必覆蓋）
   DRINK_DB     SQLite 檔路徑（預設 drink.db）
+  UPLOAD_DIR   收據照片存放資料夾（預設 uploads/）
   PORT         監聽埠（預設 8000）
 """
 import json
 import os
 import sqlite3
 import time
+import uuid
 from functools import wraps
 
-from flask import Flask, g, jsonify, request, send_from_directory
+from flask import Flask, abort, g, jsonify, request, send_from_directory
 
 APP_DIR = os.path.dirname(os.path.abspath(__file__))
 DB_PATH = os.environ.get("DRINK_DB", os.path.join(APP_DIR, "drink.db"))
+UPLOAD_DIR = os.environ.get("UPLOAD_DIR", os.path.join(APP_DIR, "uploads"))
 ADMIN_USER = os.environ.get("ADMIN_USER", "admin")
 ADMIN_PASS = os.environ.get("ADMIN_PASS", "drink")
 
+# 收據照片允許的類型與大小上限
+ALLOWED_IMAGE_MIME = {
+    "image/jpeg": ".jpg",
+    "image/png": ".png",
+    "image/webp": ".webp",
+    "image/gif": ".gif",
+    "image/heic": ".heic",
+    "image/heif": ".heif",
+}
+MAX_UPLOAD_BYTES = 12 * 1024 * 1024  # 單張收據上限 12MB
+
 app = Flask(__name__, static_folder=None)
+app.config["MAX_CONTENT_LENGTH"] = MAX_UPLOAD_BYTES
 
 
 # ---------- DB ----------
@@ -62,10 +77,18 @@ def init_db():
             note        TEXT,
             created_at  INTEGER NOT NULL
         );
+        CREATE TABLE IF NOT EXISTS receipts (
+            id          TEXT PRIMARY KEY,
+            filename    TEXT,            -- 原始檔名（顯示用）
+            stored      TEXT NOT NULL,   -- 實際存在 uploads/ 的檔名
+            mime        TEXT NOT NULL,
+            created_at  INTEGER NOT NULL
+        );
         """
     )
     db.commit()
     db.close()
+    os.makedirs(UPLOAD_DIR, exist_ok=True)
 
 
 def kv_get(key, default=None):
@@ -124,10 +147,17 @@ def load_state():
         .execute("SELECT * FROM orders ORDER BY created_at ASC")
         .fetchall()
     ]
+    receipts = [
+        {"id": r["id"], "filename": r["filename"], "url": "/api/receipts/" + r["id"]}
+        for r in get_db()
+        .execute("SELECT id, filename FROM receipts ORDER BY created_at ASC")
+        .fetchall()
+    ]
     return {
         "menu": kv_get("menu", None),
         "orders": orders,
         "final": kv_get("settlement", {"actualTotal": None, "note": ""}),
+        "receipts": receipts,
     }
 
 
@@ -244,10 +274,75 @@ def api_settlement():
 @app.post("/api/reset")
 @require_admin
 def api_reset():
-    """清空本週訂單與結算，保留菜單（管理者）。"""
+    """清空本週訂單、結算與收據，保留菜單（管理者）。"""
     get_db().execute("DELETE FROM orders")
+    _delete_all_receipt_files()
+    get_db().execute("DELETE FROM receipts")
     get_db().commit()
     kv_set("settlement", {"actualTotal": None, "note": ""})
+    return jsonify(load_state())
+
+
+# ---------- Routes: 收據照片 ----------
+def _delete_all_receipt_files():
+    for r in get_db().execute("SELECT stored FROM receipts").fetchall():
+        try:
+            os.remove(os.path.join(UPLOAD_DIR, r["stored"]))
+        except OSError:
+            pass
+
+
+@app.post("/api/receipts")
+@require_admin
+def api_upload_receipts():
+    """上傳一或多張收據照片（管理者）。表單欄位名稱：file（可多檔）。"""
+    files = request.files.getlist("file")
+    files = [f for f in files if f and f.filename]
+    if not files:
+        return jsonify(error="沒有收到檔案"), 400
+    saved = 0
+    for f in files:
+        ext = ALLOWED_IMAGE_MIME.get((f.mimetype or "").lower())
+        if not ext:
+            return jsonify(error="只接受圖片檔（JPG / PNG / WebP / GIF / HEIC）"), 400
+        rid = uuid.uuid4().hex
+        stored = rid + ext
+        f.save(os.path.join(UPLOAD_DIR, stored))
+        get_db().execute(
+            "INSERT INTO receipts(id, filename, stored, mime, created_at) "
+            "VALUES(?,?,?,?,?)",
+            (rid, f.filename, stored, f.mimetype.lower(), int(time.time() * 1000)),
+        )
+        saved += 1
+    get_db().commit()
+    return jsonify(load_state()), 201
+
+
+@app.get("/api/receipts/<rid>")
+def api_get_receipt(rid):
+    """檢視收據照片（公開，方便大家對帳）。"""
+    row = get_db().execute(
+        "SELECT stored, mime FROM receipts WHERE id = ?", (rid,)
+    ).fetchone()
+    if not row:
+        abort(404)
+    return send_from_directory(UPLOAD_DIR, row["stored"], mimetype=row["mime"])
+
+
+@app.delete("/api/receipts/<rid>")
+@require_admin
+def api_delete_receipt(rid):
+    """刪除一張收據照片（管理者）。"""
+    row = get_db().execute(
+        "SELECT stored FROM receipts WHERE id = ?", (rid,)
+    ).fetchone()
+    if row:
+        try:
+            os.remove(os.path.join(UPLOAD_DIR, row["stored"]))
+        except OSError:
+            pass
+        get_db().execute("DELETE FROM receipts WHERE id = ?", (rid,))
+        get_db().commit()
     return jsonify(load_state())
 
 

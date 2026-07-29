@@ -396,6 +396,41 @@
   }
   .final-diff.up{ color: var(--danger); }
   .final-diff.down{ color: var(--matcha); }
+
+  /* 收據照片 */
+  .receipt-thumbs{
+    display:grid;
+    grid-template-columns: repeat(auto-fill, minmax(78px, 1fr));
+    gap:8px;
+    margin-top:8px;
+  }
+  .receipt-thumb{
+    position:relative;
+    aspect-ratio: 1;
+    border-radius:8px;
+    overflow:hidden;
+    border:1.5px solid var(--line);
+    background:#fff;
+    cursor:pointer;
+  }
+  .receipt-thumb img{ width:100%; height:100%; object-fit:cover; display:block; }
+  .receipt-thumb .rm{
+    position:absolute; top:3px; right:3px;
+    width:20px; height:20px; border-radius:50%;
+    border:none; background:rgba(46,32,25,0.72); color:#fff;
+    font-size:13px; line-height:1; cursor:pointer;
+    display:flex; align-items:center; justify-content:center;
+  }
+  .receipt-empty{ font-size:12px; color: rgba(59,42,30,0.5); margin-top:6px; }
+  .receipt-uploading{ font-size:12px; color: var(--taro-dark); margin-top:6px; }
+  /* 全螢幕檢視收據 */
+  .lightbox{
+    position:fixed; inset:0; z-index:50;
+    background: rgba(20,12,8,0.86);
+    display:flex; align-items:center; justify-content:center;
+    padding:24px;
+  }
+  .lightbox img{ max-width:100%; max-height:100%; border-radius:8px; box-shadow:0 12px 40px rgba(0,0,0,0.5); }
   .toast{
     position:fixed;
     bottom:24px; left:50%;
@@ -494,12 +529,14 @@ function adminToken(){ return localStorage.getItem(ADMIN_KEY) || ''; }
 
 async function api(path, { method = 'GET', body = null, admin = false } = {}){
   const headers = {};
-  if(body !== null) headers['Content-Type'] = 'application/json';
+  const isForm = (typeof FormData !== 'undefined') && (body instanceof FormData);
+  // FormData 由瀏覽器自帶 multipart Content-Type（含 boundary），不可自行設定
+  if(body !== null && !isForm) headers['Content-Type'] = 'application/json';
   if(admin && adminToken()) headers['Authorization'] = 'Basic ' + adminToken();
   const res = await fetch(path, {
     method,
     headers,
-    body: body !== null ? JSON.stringify(body) : undefined,
+    body: body === null ? undefined : (isForm ? body : JSON.stringify(body)),
   });
   let data = null;
   try{ data = await res.json(); }catch(e){}
@@ -548,7 +585,7 @@ let selectedItemId = null;
 let selectedQty = 1;
 
 function defaultData(){
-  return { menu: null, orders: [], final: { actualTotal: null, note: '' } };
+  return { menu: null, orders: [], final: { actualTotal: null, note: '' }, receipts: [] };
 }
 
 // 50嵐 加料參考價（依實際查證：珍珠/波霸/椰果/仙草多數品項免費，"純茶類"（紅/綠/青/烏龍純茶）加這4種需中杯+5/大杯+10；
@@ -1076,6 +1113,15 @@ function renderSummaryTab(){
 
   html += `</div>`;
 
+  const receipts = state.receipts || [];
+  const receiptThumbs = receipts.length
+    ? `<div class="receipt-thumbs" id="receiptThumbs">` + receipts.map(r=>`
+        <div class="receipt-thumb" data-url="${escapeAttr(r.url)}">
+          <img src="${escapeAttr(r.url)}" alt="${escapeAttr(r.filename || '收據')}" loading="lazy">
+          <button class="rm" data-rid="${escapeAttr(r.id)}" title="刪除">✕</button>
+        </div>`).join('') + `</div>`
+    : `<div class="receipt-empty">尚未上傳收據照片</div>`;
+
   html += `<div class="final-box">
     <label class="field-label" style="margin-top:0;">實際結帳金額（收到明細後填寫）</label>
     <input type="number" id="finalTotal" placeholder="例如：328" value="${state.final.actualTotal ?? ''}">
@@ -1083,9 +1129,58 @@ function renderSummaryTab(){
     <textarea id="finalNote" placeholder="例如：含平台費$45，滿額折$30">${escapeHtml(state.final.note || '')}</textarea>
     <button class="btn btn-ghost" id="saveFinalBtn" style="margin-top:10px;">儲存實際金額</button>
     ${ (state.final.actualTotal !== null && state.final.actualTotal !== undefined && orders.length>0) ? renderDiff(grandTotal, state.final.actualTotal) : '' }
+
+    <label class="field-label">收據照片（存證對帳用，可上傳多張）</label>
+    ${receiptThumbs}
+    <input type="file" id="receiptInput" accept="image/*" multiple style="display:none;">
+    <button class="btn btn-ghost" id="uploadReceiptBtn" style="margin-top:8px;">📷 上傳收據照片</button>
   </div>`;
 
   c.innerHTML = html;
+
+  // 收據：檢視（點縮圖放大）
+  c.querySelectorAll('.receipt-thumb').forEach(th=>{
+    th.addEventListener('click', (e)=>{
+      if(e.target.classList.contains('rm')) return;
+      openLightbox(th.dataset.url);
+    });
+  });
+  // 收據：刪除（管理者）
+  c.querySelectorAll('.receipt-thumb .rm').forEach(b=>{
+    b.addEventListener('click', async (e)=>{
+      e.stopPropagation();
+      const rid = e.target.dataset.rid;
+      if(!confirm('刪除這張收據照片？')) return;
+      if(!(await ensureAdmin())) return;
+      try{
+        state = await api('/api/receipts/' + encodeURIComponent(rid), { method:'DELETE', admin:true });
+      }catch(err){ showToast(err.message || '刪除失敗'); return; }
+      showToast('已刪除收據');
+      renderSummaryTab();
+    });
+  });
+  // 收據：上傳（管理者）
+  const uploadBtn = document.getElementById('uploadReceiptBtn');
+  const fileInput = document.getElementById('receiptInput');
+  if(uploadBtn && fileInput){
+    uploadBtn.addEventListener('click', async ()=>{
+      if(!(await ensureAdmin())) return;
+      fileInput.click();
+    });
+    fileInput.addEventListener('change', async ()=>{
+      const files = Array.from(fileInput.files || []);
+      if(!files.length) return;
+      const fd = new FormData();
+      files.forEach(f=> fd.append('file', f));
+      uploadBtn.textContent = '上傳中…';
+      uploadBtn.disabled = true;
+      try{
+        state = await api('/api/receipts', { method:'POST', body: fd, admin:true });
+        showToast(files.length > 1 ? `已上傳 ${files.length} 張收據` : '已上傳收據');
+      }catch(err){ showToast(err.message || '上傳失敗'); }
+      renderSummaryTab();
+    });
+  }
 
   c.querySelectorAll('.del').forEach(d=>{
     d.addEventListener('click', async (e)=>{
@@ -1126,6 +1221,17 @@ function renderDiff(estimate, actual){
   const cls = diff > 0 ? 'up' : 'down';
   const word = diff > 0 ? '比預估多' : '比預估少';
   return `<div class="final-diff ${cls}">${word} $${Math.abs(diff)}</div>`;
+}
+
+// 全螢幕檢視收據照片，點任意處關閉
+function openLightbox(url){
+  const box = document.createElement('div');
+  box.className = 'lightbox';
+  const img = document.createElement('img');
+  img.src = url;
+  box.appendChild(img);
+  box.addEventListener('click', ()=> box.remove());
+  document.body.appendChild(box);
 }
 
 function escapeHtml(str){
